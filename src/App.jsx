@@ -38,13 +38,13 @@ function CardFront() {
         <p className="cf-title">ஐயப்பன் பூஜை</p>
         <p className="cf-guru">{EVENT.gurusamy}</p>
         <p className="cf-venue">{EVENT.venueName}</p>
-        <TiltedCardLayer depth={8} className="cf-pills">
-          <span className="pill pill-date">
-            {EVENT.date} • {EVENT.day}
-          </span>
-          <span className="pill pill-time">{EVENT.time}</span>
-        </TiltedCardLayer>
+        <span className="rule" aria-hidden="true" />
+        <p className="cf-date">
+          {EVENT.date} · {EVENT.day}
+        </p>
+        <p className="cf-time">{EVENT.time}</p>
       </TiltedCardLayer>
+      <div className="frame" aria-hidden="true" />
     </>
   );
 }
@@ -53,15 +53,16 @@ function CardBack({ flipped }) {
   const tab = flipped ? 0 : -1;
   return (
     <div className="cb">
+      <div className="frame" aria-hidden="true" />
       <h2 className="cb-head">நிகழ்விடம் &amp; Location</h2>
       <div className="cb-qr">
-        <QRCodeSVG value={EVENT.mapsUrl} size={180} level="M" bgColor="#ffffff" fgColor="#140c04" />
+        <QRCodeSVG value={EVENT.mapsUrl} size={180} level="M" bgColor="#ffffff" fgColor="#16203a" />
       </div>
       <p className="cb-venue">{EVENT.venueName}</p>
       <p className="cb-addr">{addr}</p>
       <div className="cb-actions">
         <a
-          className="btn btn-gold"
+          className="btn btn-solid"
           href={EVENT.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -78,7 +79,7 @@ function CardBack({ flipped }) {
           onClick={stop}
           onPointerDown={stop}
         >
-          📞 Call
+          Call
         </a>
       </div>
     </div>
@@ -101,8 +102,6 @@ export default function App() {
 
   return (
     <div className="page">
-      <div className="bg-glow" aria-hidden="true" />
-      <div className="bg-rays" aria-hidden="true" />
 
       <main className="layout">
         <div className="col-left">
@@ -120,8 +119,10 @@ export default function App() {
               />
             </picture>
             <div className="hero-text">
-              <p className="swami">{EVENT.swami}</p>
+              <p className="swami">{EVENT.swami.replace(' !!', '\u00a0!!')}</p>
+              <span className="ornament" aria-hidden="true" />
               <h1 className="title">{EVENT.title}</h1>
+              <p className="invite">அன்புடன் அழைக்கிறோம்</p>
             </div>
           </header>
 
@@ -141,7 +142,7 @@ export default function App() {
               rotateAmplitude={10}
               scaleOnHover={1.03}
               glare={0.5}
-              glareColor="#ffd75e"
+              glareColor="#ffffff"
               shadow={0.7}
               showTooltip={false}
               gyroscope={true}
@@ -168,8 +169,8 @@ export default function App() {
           <InfoCard label="நிகழ்விடம்" delay={160}>
             <p className="info-value">{EVENT.venueName}</p>
             <p className="info-addr">{addr}</p>
-            <a className="btn btn-gold" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
-              📍 Open in Google Maps
+            <a className="btn btn-solid" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
+              Open in Google Maps
             </a>
           </InfoCard>
 
@@ -183,16 +184,16 @@ export default function App() {
             </a>
           </InfoCard>
 
-          <p className="blessing">அனைவரும் வருக! ஐயனின் அருள் பெறுக!</p>
+          <p className="blessing">அனைவரும் வருக, ஐயனின் அருள் பெறுக</p>
         </div>
       </main>
 
       <nav className="action-bar" aria-label="Quick actions">
-        <a className="btn btn-gold" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
-          📍 Location
+        <a className="btn btn-solid" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
+          Location
         </a>
-        <a className="btn btn-red" href={EVENT.phoneTel}>
-          📞 Call
+        <a className="btn btn-outline" href={EVENT.phoneTel}>
+          Call
         </a>
       </nav>
     </div>
