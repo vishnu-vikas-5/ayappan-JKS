@@ -11,7 +11,7 @@ const EVENT = {
   venueName: 'JKS இன்ஜினியரிங்',
   addressTa: 'SF No. 173/1, வெள்ளானைப்பட்டி, கோவை - 641048',
   addressShort: 'வெள்ளானைப்பட்டி, கோவை',
-  date: '19-12-2026',
+  date: '26-12-2026',
   day: 'சனிக்கிழமை',
   time: 'மாலை 6.00 மணி',
   phoneDisplay: '+91 98422 06689',
@@ -19,7 +19,7 @@ const EVENT = {
   mapsUrl: 'https://maps.app.goo.gl/Y6iv3JDPjQ5cpNRp7',
 };
 
-// Keep taps on back-face controls from bubbling up to the card (which would flip it).
+// Keep taps on the location side's buttons from bubbling up to the card (which would close it).
 const stop = (e) => e.stopPropagation();
 // Keep the last part of the address ("கோவை - 641048") on one line.
 const addrCut = EVENT.addressTa.lastIndexOf(', ') + 2;
@@ -49,8 +49,8 @@ function CardFront() {
   );
 }
 
-function CardBack({ flipped }) {
-  const tab = flipped ? 0 : -1;
+function CardBack({ open }) {
+  const tab = open ? 0 : -1;
   return (
     <div className="cb">
       <div className="frame" aria-hidden="true" />
@@ -96,7 +96,21 @@ function InfoCard({ label, children, delay }) {
 }
 
 export default function App() {
-  const [flipped, setFlipped] = useState(false);
+  // The location side opens as a circle spreading out from wherever the card was tapped.
+  const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
+  const toggleCard = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const fromPointer = e.detail > 0 && e.clientX;
+    setOrigin(
+      fromPointer
+        ? { x: `${e.clientX - rect.left}px`, y: `${e.clientY - rect.top}px` }
+        : { x: '50%', y: '50%' }
+    );
+    // Move the circle's centre first (invisible while it is fully closed or fully open),
+    // then animate its size on a later frame so the centre doesn't slide.
+    requestAnimationFrame(() => requestAnimationFrame(() => setOpen((v) => !v)));
+  };
   const cardW = 'var(--card-w)';
   const cardH = 'var(--card-h)';
 
@@ -106,7 +120,7 @@ export default function App() {
       <main className="layout">
         <div className="col-left">
           <header className="hero">
-            <picture className="hero-pic">
+            <picture className="crest">
               <source srcSet={photoWebp} type="image/webp" />
               <img
                 src={photoJpg}
@@ -136,9 +150,7 @@ export default function App() {
               containerHeight={cardH}
               imageWidth={cardW}
               imageHeight={cardH}
-              backContent={<CardBack flipped={flipped} />}
-              flipOnClick={true}
-              onFlip={setFlipped}
+              onClick={toggleCard}
               rotateAmplitude={10}
               scaleOnHover={1.03}
               glare={0.5}
@@ -149,11 +161,18 @@ export default function App() {
               radius={24}
             >
               <CardFront />
+              <div
+                className={`reveal${open ? ' is-open' : ''}`}
+                style={{ '--ox': origin.x, '--oy': origin.y }}
+                aria-hidden={!open}
+              >
+                <CardBack open={open} />
+              </div>
             </TiltedCard>
             <p className="hint" aria-live="polite">
-              {flipped
-                ? 'முன்பக்கம் காண கார்டை தொடவும் • Tap the card to flip back'
-                : 'Location & QR காண கார்டை தொடவும் • Tap the card to flip'}
+              {open
+                ? 'முன்பக்கம் காண கார்டை தொடவும் • Tap the card to go back'
+                : 'Location & QR காண கார்டை தொடவும் • Tap the card'}
             </p>
           </div>
         </div>
