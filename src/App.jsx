@@ -74,7 +74,7 @@ function LocationCard({ active }) {
       <div className="frame" aria-hidden="true" />
       <h2 className="sl-head">நிகழ்விடம் &amp; Location</h2>
       <div className="sl-qr">
-        <QRCodeSVG value={EVENT.mapsUrl} size={220} level="M" bgColor="#ffffff" fgColor="#16203a" />
+        <QRCodeSVG value={EVENT.mapsUrl} size={220} level="M" bgColor="#f4f0e2" fgColor="#142638" />
       </div>
       <p className="sl-venue">{EVENT.venueName}</p>
       <p className="sl-addr">{addr}</p>

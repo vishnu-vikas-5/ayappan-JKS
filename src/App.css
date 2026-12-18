@@ -1,13 +1,18 @@
-/* Light "printed invitation" theme: pearl paper, navy ink, antique-gold hairlines. */
+/* Palette, by how much of the page each colour covers:
+   peach #F4BAA3 (background) > cream #F4F0E2 (cards) > sky #A6C8E2 (hairlines, rings)
+   > blue #619DC6 (buttons, small marks). Text uses deep shades of the blue and peach
+   so it stays readable on both backgrounds. */
 :root {
-  --paper: #f5f3ee;
-  --surface: #fffefb;
-  --ink: #16203a;
-  --ink-soft: #4a5370;
-  --gold: #86662b;
-  --gold-line: #c9ad78;
-  --line: #e3dccd;
-  --accent: #a3461a;
+  --paper: #f4baa3;
+  --surface: #f4f0e2;
+  --sky: #a6c8e2;
+  --blue: #619dc6;
+  --ink: #142638;
+  --ink-soft: #3d5368;
+  --gold: #264f70;
+  --gold-line: #a6c8e2;
+  --line: rgba(97, 157, 198, 0.32);
+  --accent: #a24a2c;
   --serif: 'Noto Serif Tamil', Georgia, serif;
   --sans: 'Noto Sans Tamil', system-ui, sans-serif;
   --gutter: 16px;
@@ -61,7 +66,7 @@ a {
   padding-bottom: calc(var(--bar-h) + 24px);
   overflow-x: clip;
   background:
-    radial-gradient(ellipse 90% 40% at 50% 0%, #fffdf8 0%, transparent 70%),
+    radial-gradient(ellipse 90% 40% at 50% 0%, #f8d3c3 0%, transparent 70%),
     var(--paper);
 }
 
@@ -106,7 +111,7 @@ a {
   border-radius: 50%;
   border: 1px solid var(--gold-line);
   background: var(--surface);
-  box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px rgba(201, 173, 120, 0.45), 0 14px 30px -14px rgba(22, 32, 58, 0.35);
+  box-shadow: 0 0 0 5px var(--paper), 0 0 0 7px var(--sky), 0 14px 30px -14px rgba(20, 38, 56, 0.4);
 }
 
 .crest img {
@@ -157,8 +162,7 @@ a {
   left: 50%;
   width: 9px;
   height: 9px;
-  border: 1px solid var(--gold);
-  background: var(--paper);
+  background: var(--blue);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
@@ -196,8 +200,8 @@ a {
 
 .jks-swap {
   --swap-tile: var(--surface);
-  --swap-tile-edge: rgba(134, 102, 43, 0.28);
-  --swap-shadow: 0 34px 60px -30px rgba(22, 32, 58, 0.45), 0 12px 26px -16px rgba(22, 32, 58, 0.25);
+  --swap-tile-edge: rgba(97, 157, 198, 0.4);
+  --swap-shadow: 0 34px 60px -30px rgba(20, 38, 56, 0.45), 0 12px 26px -16px rgba(20, 38, 56, 0.25);
   --swap-shade: var(--paper);
 }
 
@@ -242,7 +246,7 @@ a {
   right: 0;
   top: 38%;
   bottom: 0;
-  background: linear-gradient(to bottom, rgba(255, 254, 251, 0) 0%, rgba(255, 254, 251, 0.85) 26%, var(--surface) 42%);
+  background: linear-gradient(to bottom, rgba(244, 240, 226, 0) 0%, rgba(244, 240, 226, 0.85) 26%, var(--surface) 42%);
   pointer-events: none;
 }
 
@@ -298,7 +302,7 @@ a {
   padding: 30px 30px;
   text-align: center;
   background:
-    radial-gradient(ellipse 90% 45% at 50% 0%, #fbf6ea, transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(166, 200, 226, 0.45), transparent 70%),
     var(--surface);
 }
 
@@ -311,8 +315,8 @@ a {
 
 .sl-qr {
   padding: 10px;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--sky);
   border-radius: 16px;
   line-height: 0;
 }
@@ -383,7 +387,7 @@ a {
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.95);
   background: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 0 1px rgba(22, 32, 58, 0.15);
+  box-shadow: 0 0 0 1px rgba(20, 38, 56, 0.15);
   opacity: 0;
   animation: tg-ripple 2.8s ease-out infinite;
 }
@@ -398,7 +402,7 @@ a {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 6px 10px rgba(22, 32, 58, 0.35));
+  filter: drop-shadow(0 6px 10px rgba(20, 38, 56, 0.35));
   transform-origin: 22.7px 5.7px;
   opacity: 0;
   animation: tg-hand 2.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
@@ -467,22 +471,22 @@ a {
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
 .btn-solid {
-  background: var(--ink);
-  color: #fff;
+  background: var(--blue);
+  color: var(--ink);
 }
 
 .btn-solid:hover {
-  background: #22305a;
+  background: #6fa8ce;
 }
 
 .btn-outline {
-  background: transparent;
-  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--blue);
   color: var(--ink);
 }
 
@@ -495,7 +499,7 @@ a {
   border-radius: 18px;
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(22, 32, 58, 0.04), 0 18px 36px -26px rgba(22, 32, 58, 0.3);
+  box-shadow: 0 1px 2px rgba(20, 38, 56, 0.04), 0 18px 36px -26px rgba(20, 38, 56, 0.3);
   animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--d, 0ms);
 }
@@ -577,7 +581,7 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 254, 251, 0.94);
+  background: rgba(244, 240, 226, 0.94);
   border-top: 1px solid var(--line);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
