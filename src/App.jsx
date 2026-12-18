@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import ScrollExpand from './ScrollExpand.jsx';
+import TiltedCard, { TiltedCardLayer } from './TiltedCard.jsx';
 import photoJpg from './assets/ayyappan.jpg';
 import photoWebp from './assets/ayyappan.webp';
 
@@ -19,6 +19,8 @@ const EVENT = {
   mapsUrl: 'https://maps.app.goo.gl/Y6iv3JDPjQ5cpNRp7',
 };
 
+// Keep taps on the location side's buttons from bubbling up to the card (which would close it).
+const stop = (e) => e.stopPropagation();
 // Keep the last part of the address ("கோவை - 641048") on one line.
 const addrCut = EVENT.addressTa.lastIndexOf(', ') + 2;
 const addr = (
@@ -28,26 +30,55 @@ const addr = (
   </>
 );
 
-// Invitation text that fades in once the photo fills the screen.
-function ExpandOverlay() {
+function CardFront() {
   return (
-    <div className="xo">
-      <p className="xo-swami">{EVENT.swami.replace(' !!', '\u00a0!!')}</p>
-      <p className="xo-title">{EVENT.title}</p>
-      <p className="xo-guru">{EVENT.gurusamy}</p>
-      <span className="xo-rule" aria-hidden="true" />
-      <p className="xo-line">
-        {EVENT.date} · {EVENT.day}
-      </p>
-      <p className="xo-line xo-time">{EVENT.time}</p>
-      <p className="xo-venue">
-        {EVENT.venueName}, {EVENT.addressShort}
-      </p>
-      <div className="xo-actions">
-        <a className="btn btn-light" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
+    <>
+      <div className="cf-shade" aria-hidden="true" />
+      <TiltedCardLayer depth={22} className="cf-text">
+        <p className="cf-title">ஐயப்பன் பூஜை</p>
+        <p className="cf-guru">{EVENT.gurusamy}</p>
+        <p className="cf-venue">{EVENT.venueName}</p>
+        <span className="rule" aria-hidden="true" />
+        <p className="cf-date">
+          {EVENT.date} · {EVENT.day}
+        </p>
+        <p className="cf-time">{EVENT.time}</p>
+      </TiltedCardLayer>
+      <div className="frame" aria-hidden="true" />
+    </>
+  );
+}
+
+function CardBack({ open }) {
+  const tab = open ? 0 : -1;
+  return (
+    <div className="cb">
+      <div className="frame" aria-hidden="true" />
+      <h2 className="cb-head">நிகழ்விடம் &amp; Location</h2>
+      <div className="cb-qr">
+        <QRCodeSVG value={EVENT.mapsUrl} size={180} level="M" bgColor="#ffffff" fgColor="#16203a" />
+      </div>
+      <p className="cb-venue">{EVENT.venueName}</p>
+      <p className="cb-addr">{addr}</p>
+      <div className="cb-actions">
+        <a
+          className="btn btn-solid"
+          href={EVENT.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={tab}
+          onClick={stop}
+          onPointerDown={stop}
+        >
           Open in Google Maps
         </a>
-        <a className="btn btn-ghost" href={EVENT.phoneTel}>
+        <a
+          className="btn btn-outline"
+          href={EVENT.phoneTel}
+          tabIndex={tab}
+          onClick={stop}
+          onPointerDown={stop}
+        >
           Call
         </a>
       </div>
@@ -65,29 +96,23 @@ function InfoCard({ label, children, delay }) {
 }
 
 export default function App() {
-  const expandRef = useRef(null);
-  const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px)');
-    const onChange = () => setWide(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // The overlay is still in the page while it is invisible; only let its buttons
-  // take taps once it has faded in.
-  useEffect(() => {
-    const overlay = expandRef.current?.querySelector('.scroll-expand__overlay');
-    if (!overlay) return;
-    const sync = () => overlay.toggleAttribute('data-live', parseFloat(overlay.style.opacity || '0') > 0.6);
-    const mo = new MutationObserver(sync);
-    mo.observe(overlay, { attributes: true, attributeFilter: ['style'] });
-    sync();
-    return () => mo.disconnect();
-  }, []);
+  // The location side opens as a circle spreading out from wherever the card was tapped.
+  const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
+  const toggleCard = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const fromPointer = e.detail > 0 && e.clientX;
+    setOrigin(
+      fromPointer
+        ? { x: `${e.clientX - rect.left}px`, y: `${e.clientY - rect.top}px` }
+        : { x: '50%', y: '50%' }
+    );
+    // Move the circle's centre first (invisible while it is fully closed or fully open),
+    // then animate its size on a later frame so the centre doesn't slide.
+    requestAnimationFrame(() => requestAnimationFrame(() => setOpen((v) => !v)));
+  };
+  const cardW = 'var(--card-w)';
+  const cardH = 'var(--card-h)';
 
   return (
     <div className="page">
@@ -114,26 +139,42 @@ export default function App() {
               <p className="invite">அன்புடன் அழைக்கிறோம்</p>
             </div>
           </header>
-        </div>
 
-        <div className="expand-wrap" ref={expandRef}>
-          <ScrollExpand
-            className="jks-expand"
-            src={photoJpg}
-            alt="ஸ்ரீ ஐயப்பன்"
-            scrollHint="கீழே நகர்த்தவும் · Scroll"
-            startWidth={wide ? 44 : 86}
-            startHeight={wide ? 70 : 70}
-            startRadius={28}
-            endRadius={0}
-            mediaZoom={1.04}
-            scrollDistance={1.1}
-            holdDistance={0.6}
-            overlayScrim={1}
-            useWindowScroll
-          >
-            <ExpandOverlay />
-          </ScrollExpand>
+          <div className="card-wrap">
+            <TiltedCard
+              className="jks-card"
+              imageSrc={photoJpg}
+              altText="ஸ்ரீ ஐயப்பன் பூஜை அழைப்பிதழ்"
+              captionText="ஸ்ரீ ஐயப்பன் பூஜை"
+              containerWidth={cardW}
+              containerHeight={cardH}
+              imageWidth={cardW}
+              imageHeight={cardH}
+              onClick={toggleCard}
+              rotateAmplitude={10}
+              scaleOnHover={1.03}
+              glare={0.5}
+              glareColor="#ffffff"
+              shadow={0.7}
+              showTooltip={false}
+              gyroscope={true}
+              radius={24}
+            >
+              <CardFront />
+              <div
+                className={`reveal${open ? ' is-open' : ''}`}
+                style={{ '--ox': origin.x, '--oy': origin.y }}
+                aria-hidden={!open}
+              >
+                <CardBack open={open} />
+              </div>
+            </TiltedCard>
+            <p className="hint" aria-live="polite">
+              {open
+                ? 'முன்பக்கம் காண கார்டை தொடவும் • Tap the card to go back'
+                : 'Location & QR காண கார்டை தொடவும் • Tap the card'}
+            </p>
+          </div>
         </div>
 
         <div className="col-right">
@@ -147,10 +188,6 @@ export default function App() {
           <InfoCard label="நிகழ்விடம்" delay={160}>
             <p className="info-value">{EVENT.venueName}</p>
             <p className="info-addr">{addr}</p>
-            <div className="info-qr">
-              <QRCodeSVG value={EVENT.mapsUrl} size={150} level="M" bgColor="#ffffff" fgColor="#16203a" />
-              <span>Scan for location</span>
-            </div>
             <a className="btn btn-solid" href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer">
               Open in Google Maps
             </a>
