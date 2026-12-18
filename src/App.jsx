@@ -14,8 +14,8 @@ const EVENT = {
   date: '26-12-2026',
   day: 'சனிக்கிழமை',
   time: 'மாலை 6.00 மணி',
-  phoneDisplay: '+91 98422 06689',
-  phoneTel: 'tel:+919842206689',
+  phoneDisplay: '+91 99422 02602',
+  phoneTel: 'tel:+919942202602',
   mapsUrl: 'https://maps.app.goo.gl/Y6iv3JDPjQ5cpNRp7',
 };
 
@@ -139,7 +139,7 @@ export default function App() {
           </header>
 
           <div className="card-wrap">
-            <div className="swap-box" onPointerDown={() => setTouched(true)}>
+            <div className={`swap-box${touched ? '' : ' is-guiding'}`} onPointerDown={() => setTouched(true)}>
               <CardSwap
                 ref={swapRef}
                 className="jks-swap"
@@ -151,7 +151,7 @@ export default function App() {
                 depth={70}
                 skewAmount={2}
                 visibleCards={2}
-                autoplay={!touched}
+                autoplay={false}
                 delay={4500}
                 pauseOnHover
                 hoverSpread={0.15}
@@ -169,12 +169,20 @@ export default function App() {
                 <InviteCard />
                 <LocationCard active={front === 1} />
               </CardSwap>
+              {/* Shows how to use the stack: a finger presses the card and swipes it away.
+                  Goes away for good after the first touch. */}
+              <div className={`touch-guide${touched ? ' is-done' : ''}`} aria-hidden="true">
+                <span className="tg-ripple" />
+                <svg className="tg-hand" viewBox="0 0 24 24" width="68" height="68">
+                  <path d="M22 14a8 8 0 0 1-8 8" />
+                  <path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+                  <path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" />
+                  <path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" />
+                  <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+                </svg>
+              </div>
+              <span className="sr-only">Tap or swipe the card to see the location and QR code</span>
             </div>
-            <p className="hint" aria-live="polite">
-              {front === 1
-                ? 'அழைப்பிதழ் காண கார்டை தொடவும் • Tap or swipe for the invitation'
-                : 'Location & QR காண கார்டை தொடவும் • Tap or swipe the card'}
-            </p>
           </div>
         </div>
 
