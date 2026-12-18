@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import TiltedCard, { TiltedCardLayer } from './TiltedCard.jsx';
+import CardSwap, { Card } from './CardSwap.jsx';
 import photoJpg from './assets/ayyappan.jpg';
 import photoWebp from './assets/ayyappan.webp';
 
@@ -19,8 +19,6 @@ const EVENT = {
   mapsUrl: 'https://maps.app.goo.gl/Y6iv3JDPjQ5cpNRp7',
 };
 
-// Keep taps on the location side's buttons from bubbling up to the card (which would close it).
-const stop = (e) => e.stopPropagation();
 // Keep the last part of the address ("கோவை - 641048") on one line.
 const addrCut = EVENT.addressTa.lastIndexOf(', ') + 2;
 const addr = (
@@ -30,59 +28,71 @@ const addr = (
   </>
 );
 
-function CardFront() {
+// CardSwap listens for clicks natively on its own root, so a React stopPropagation
+// would run too late. Stop the click on the buttons themselves so they never swap the card.
+function useNativeStop() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const stop = (e) => e.stopPropagation();
+    el.addEventListener('click', stop);
+    el.addEventListener('pointerdown', stop);
+    return () => {
+      el.removeEventListener('click', stop);
+      el.removeEventListener('pointerdown', stop);
+    };
+  }, []);
+  return ref;
+}
+
+function InviteCard() {
   return (
-    <>
-      <div className="cf-shade" aria-hidden="true" />
-      <TiltedCardLayer depth={22} className="cf-text">
-        <p className="cf-title">ஐயப்பன் பூஜை</p>
-        <p className="cf-guru">{EVENT.gurusamy}</p>
-        <p className="cf-venue">{EVENT.venueName}</p>
+    <Card className="sc sc-invite">
+      <img className="sc-photo" src={photoJpg} alt="ஸ்ரீ ஐயப்பன்" draggable={false} />
+      <div className="sc-shade" aria-hidden="true" />
+      <div className="sc-text">
+        <p className="sc-title">ஐயப்பன் பூஜை</p>
+        <p className="sc-guru">{EVENT.gurusamy}</p>
+        <p className="sc-venue">{EVENT.venueName}</p>
         <span className="rule" aria-hidden="true" />
-        <p className="cf-date">
+        <p className="sc-date">
           {EVENT.date} · {EVENT.day}
         </p>
-        <p className="cf-time">{EVENT.time}</p>
-      </TiltedCardLayer>
+        <p className="sc-time">{EVENT.time}</p>
+      </div>
       <div className="frame" aria-hidden="true" />
-    </>
+    </Card>
   );
 }
 
-function CardBack({ open }) {
-  const tab = open ? 0 : -1;
+function LocationCard({ active }) {
+  const actionsRef = useNativeStop();
+  const tab = active ? 0 : -1;
   return (
-    <div className="cb">
+    <Card className="sc sc-location">
       <div className="frame" aria-hidden="true" />
-      <h2 className="cb-head">நிகழ்விடம் &amp; Location</h2>
-      <div className="cb-qr">
-        <QRCodeSVG value={EVENT.mapsUrl} size={180} level="M" bgColor="#ffffff" fgColor="#16203a" />
+      <h2 className="sl-head">நிகழ்விடம் &amp; Location</h2>
+      <div className="sl-qr">
+        <QRCodeSVG value={EVENT.mapsUrl} size={220} level="M" bgColor="#ffffff" fgColor="#16203a" />
       </div>
-      <p className="cb-venue">{EVENT.venueName}</p>
-      <p className="cb-addr">{addr}</p>
-      <div className="cb-actions">
+      <p className="sl-venue">{EVENT.venueName}</p>
+      <p className="sl-addr">{addr}</p>
+      <div className="sl-actions" ref={actionsRef}>
         <a
           className="btn btn-solid"
           href={EVENT.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={tab}
-          onClick={stop}
-          onPointerDown={stop}
         >
           Open in Google Maps
         </a>
-        <a
-          className="btn btn-outline"
-          href={EVENT.phoneTel}
-          tabIndex={tab}
-          onClick={stop}
-          onPointerDown={stop}
-        >
+        <a className="btn btn-outline" href={EVENT.phoneTel} tabIndex={tab}>
           Call
         </a>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -96,23 +106,11 @@ function InfoCard({ label, children, delay }) {
 }
 
 export default function App() {
-  // The location side opens as a circle spreading out from wherever the card was tapped.
-  const [open, setOpen] = useState(false);
-  const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
-  const toggleCard = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const fromPointer = e.detail > 0 && e.clientX;
-    setOrigin(
-      fromPointer
-        ? { x: `${e.clientX - rect.left}px`, y: `${e.clientY - rect.top}px` }
-        : { x: '50%', y: '50%' }
-    );
-    // Move the circle's centre first (invisible while it is fully closed or fully open),
-    // then animate its size on a later frame so the centre doesn't slide.
-    requestAnimationFrame(() => requestAnimationFrame(() => setOpen((v) => !v)));
-  };
-  const cardW = 'var(--card-w)';
-  const cardH = 'var(--card-h)';
+  const swapRef = useRef(null);
+  const [front, setFront] = useState(0);
+  // Swap on its own a couple of times so people see there is a second card,
+  // then stop as soon as they touch it.
+  const [touched, setTouched] = useState(false);
 
   return (
     <div className="page">
@@ -141,38 +139,41 @@ export default function App() {
           </header>
 
           <div className="card-wrap">
-            <TiltedCard
-              className="jks-card"
-              imageSrc={photoJpg}
-              altText="ஸ்ரீ ஐயப்பன் பூஜை அழைப்பிதழ்"
-              captionText="ஸ்ரீ ஐயப்பன் பூஜை"
-              containerWidth={cardW}
-              containerHeight={cardH}
-              imageWidth={cardW}
-              imageHeight={cardH}
-              onClick={toggleCard}
-              rotateAmplitude={10}
-              scaleOnHover={1.03}
-              glare={0.5}
-              glareColor="#ffffff"
-              shadow={0.7}
-              showTooltip={false}
-              gyroscope={true}
-              radius={24}
-            >
-              <CardFront />
-              <div
-                className={`reveal${open ? ' is-open' : ''}`}
-                style={{ '--ox': origin.x, '--oy': origin.y }}
-                aria-hidden={!open}
+            <div className="swap-box" onPointerDown={() => setTouched(true)}>
+              <CardSwap
+                ref={swapRef}
+                className="jks-swap"
+                theme="light"
+                width={420}
+                height={600}
+                cardDistance={26}
+                verticalDistance={30}
+                depth={70}
+                skewAmount={2}
+                visibleCards={2}
+                autoplay={!touched}
+                delay={4500}
+                pauseOnHover
+                hoverSpread={0.15}
+                dim={0.35}
+                cardRadius={26}
+                parallax={0.3}
+                onChange={setFront}
+                onCardClick={(index) => {
+                  setTouched(true);
+                  // A tap on the front card sends it to the back. Wait until CardSwap has finished
+                  // handling this click: if we swap now, it sees the tapped card behind and brings it back.
+                  if (index === front) setTimeout(() => swapRef.current?.next(), 0);
+                }}
               >
-                <CardBack open={open} />
-              </div>
-            </TiltedCard>
+                <InviteCard />
+                <LocationCard active={front === 1} />
+              </CardSwap>
+            </div>
             <p className="hint" aria-live="polite">
-              {open
-                ? 'முன்பக்கம் காண கார்டை தொடவும் • Tap the card to go back'
-                : 'Location & QR காண கார்டை தொடவும் • Tap the card'}
+              {front === 1
+                ? 'அழைப்பிதழ் காண கார்டை தொடவும் • Tap or swipe for the invitation'
+                : 'Location & QR காண கார்டை தொடவும் • Tap or swipe the card'}
             </p>
           </div>
         </div>

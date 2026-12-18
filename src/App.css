@@ -179,201 +179,179 @@ a {
   letter-spacing: 0.04em;
 }
 
-/* ---------- Flip card ---------- */
+/* ---------- Card stack (CardSwap, two cards) ---------- */
+/* Cards are laid out at 420 x 600 and CardSwap scales the whole stack to fit,
+   so sizes inside the cards are in that card space (about 0.77x on a phone). */
 .card-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 0 var(--gutter);
+  gap: 6px;
+  padding: 0 4px;
 }
 
-.jks-card {
-  --tc-shadow-color: rgba(22, 32, 58, 0.42);
-  --tc-rim-color: rgba(134, 102, 43, 0.35);
-  --tc-rim-light: rgba(255, 255, 255, 0.6);
-  max-width: 100%;
+.swap-box {
+  width: min(100%, 560px);
 }
 
-.jks-card .tilted-card__face {
-  background: var(--surface);
+.jks-swap {
+  --swap-tile: var(--surface);
+  --swap-tile-edge: rgba(134, 102, 43, 0.28);
+  --swap-shadow: 0 34px 60px -30px rgba(22, 32, 58, 0.45), 0 12px 26px -16px rgba(22, 32, 58, 0.25);
+  --swap-shade: var(--paper);
 }
 
-/* Photo fills the top of the front so the Lord stays clear of the text. */
-.jks-card .tilted-card__img {
-  height: 62% !important;
-  object-position: 50% 0%;
+.sc {
+  color: var(--ink);
+  font-family: var(--sans);
 }
 
 .frame {
   position: absolute;
-  inset: 9px;
-  border: 1px solid var(--gold-line);
-  border-radius: 17px;
-  pointer-events: none;
+  inset: 11px;
   z-index: 4;
+  border: 1px solid var(--gold-line);
+  border-radius: 18px;
+  pointer-events: none;
 }
 
-.cf-shade {
+.rule {
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin: 12px 0 10px;
+  background: var(--gold-line);
+}
+
+/* Card 1: invitation */
+.sc-photo {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 64%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.sc-shade {
   position: absolute;
   left: 0;
   right: 0;
   top: 38%;
   bottom: 0;
-  background: linear-gradient(to bottom, rgba(255, 254, 251, 0) 0%, rgba(255, 254, 251, 0.85) 26%, var(--surface) 40%);
+  background: linear-gradient(to bottom, rgba(255, 254, 251, 0) 0%, rgba(255, 254, 251, 0.85) 26%, var(--surface) 42%);
   pointer-events: none;
 }
 
-.jks-card .cf-text {
+.sc-text {
+  position: absolute;
   inset: auto 0 0 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 20px 26px;
+  padding: 0 28px 36px;
   text-align: center;
-  pointer-events: none;
 }
 
-.cf-title {
+.sc-title {
   font-family: var(--serif);
+  font-size: 38px;
   font-weight: 800;
-  font-size: clamp(28px, 8.2vw, 36px);
   line-height: 1.35;
-  color: var(--ink);
   white-space: nowrap;
 }
 
-.cf-guru {
-  font-size: 21px;
+.sc-guru {
+  font-size: 26px;
   font-weight: 700;
-  color: var(--ink);
   white-space: nowrap;
 }
 
-.cf-venue {
-  font-size: 18px;
+.sc-venue {
+  font-size: 22px;
   font-weight: 600;
   color: var(--ink-soft);
 }
 
-.rule {
-  display: block;
-  width: 64px;
-  height: 1px;
-  margin: 10px 0 8px;
-  background: var(--gold-line);
-}
-
-.cf-date {
-  font-size: 18px;
+.sc-date {
+  font-size: 23px;
   font-weight: 700;
-  color: var(--ink);
 }
 
-.cf-time {
-  font-size: 18px;
+.sc-time {
+  font-size: 23px;
   font-weight: 700;
   color: var(--accent);
 }
 
-/* Back face */
-.cb {
-  position: absolute;
-  inset: 0;
+/* Card 2: location */
+.sc-location {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 18px 22px;
+  padding: 30px 30px;
   text-align: center;
-}
-
-/* Location side: opens as a circle spreading from the tap point. */
-.jks-card .cf-shade,
-.jks-card .cf-text {
-  z-index: 1;
-}
-
-.reveal {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  transform: translateZ(2px);
   background:
-    radial-gradient(circle at var(--ox, 50%) var(--oy, 50%), #fffaf0 0%, var(--surface) 55%);
-  clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
-  transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
-  pointer-events: none;
+    radial-gradient(ellipse 90% 45% at 50% 0%, #fbf6ea, transparent 70%),
+    var(--surface);
 }
 
-.reveal.is-open {
-  clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
-  pointer-events: auto;
-}
-
-.reveal .cb {
-  opacity: 0;
-  transform: scale(0.97);
-  transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.reveal.is-open .cb {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.18s;
-}
-
-.jks-card .tilted-card__img {
-  transition: filter 0.8s ease;
-}
-
-.jks-card:has(.reveal.is-open) .tilted-card__img {
-  filter: saturate(0.6) brightness(1.1);
-}
-
-.cb-head {
+.sl-head {
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 800;
-  color: var(--ink);
   line-height: 1.5;
 }
 
-.cb-qr {
-  padding: 8px;
+.sl-qr {
+  padding: 10px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   line-height: 0;
 }
 
-.cb-qr svg {
+.sl-qr svg {
   display: block;
-  width: 180px;
-  height: auto;
+  width: 220px;
+  height: 220px;
 }
 
-.cb-venue {
-  font-size: 20px;
+.sl-venue {
+  font-size: 28px;
   font-weight: 800;
-  color: var(--ink);
   line-height: 1.5;
 }
 
-.cb-addr {
-  font-size: 17px;
-  font-weight: 500;
+.sl-addr {
+  font-size: 21px;
   color: var(--ink-soft);
   line-height: 1.5;
 }
 
-.cb-actions {
-  display: flex;
-  flex-direction: column;
+.sl-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 10px;
   width: 100%;
-  margin-top: 2px;
+  margin-top: 6px;
+}
+
+.sl-actions .btn {
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 20px;
+}
+
+.sl-actions .btn-outline {
+  padding: 10px 26px;
 }
 
 .hint {
@@ -587,21 +565,6 @@ a {
     animation: none;
   }
 
-  .reveal,
-  .reveal .cb {
-    transition: opacity 0.2s ease;
-    transform: none;
-  }
-
-  .reveal {
-    clip-path: none;
-    opacity: 0;
-  }
-
-  .reveal.is-open {
-    clip-path: none;
-    opacity: 1;
-  }
 
   .btn {
     transition: none;
